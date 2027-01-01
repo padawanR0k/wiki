@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fallow 명령어 그림 설명</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE: 차분한 사내 기술 설명서. 명령어 하나에 그림 하나.
+   IDEA: 약 상자 라벨처럼 칸이 나뉜 설명서. 명령어 = 약 이름, 그림 = 복용법.
+   PICTURE: 명령어마다 코드 그래프가 실제로 움직이며 검사되는 장면.
+   COLOUR and TYPE: 흰 바탕, 에메랄드(통과·도달), 분홍(문제), 검정. Schibsted Grotesk + IBM Plex Sans KR.
+   LAYOUT: 위 에메랄드 띠, 명령어 탭, 왼쪽 큰 무대 + 오른쪽 분홍 설명 칸. 600px 아래에서 세로로 쌓기. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#e6f4ec);--mut:light-dark(#56645d,#93a89c);--line:light-dark(#e3e8e5,#1d3328);
+--card:light-dark(#fff,#0a1f16);--g:#00a86b;--g2:light-dark(#d4f3e5,#0f3a28);--pk:light-dark(#ffd6e0,#46192a);--pk2:light-dark(#d01858,#ff7aa5);
+--block:light-dark(#ffd6e0,#2a1420);--warn:light-dark(#a85800,#f0b54a);--wb:light-dark(#fff1cc,#3a2c0c);--zone:light-dark(#f1f6f3,#0c241a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Schibsted Grotesk","IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{background:var(--g);color:#04140d;padding:clamp(28px,4vw,52px) 0 clamp(22px,3vw,36px)}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800;text-wrap:balance}
+.top p{margin:0;max-width:62ch;font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:14px}
+.facts code{background:#04140d;color:#d4f3e5;padding:2px 8px;border-radius:4px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;overflow-wrap:anywhere}
+.tabs{display:flex;gap:6px;padding:14px 0;border-bottom:2px solid var(--ink);overflow-x:auto;scrollbar-width:thin}
+.tabs button{flex:none;font:600 15px/1 ui-monospace,Menlo,Consolas,monospace;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;border-bottom:2px solid var(--ink)}
+.stagebox{padding:22px 24px 26px 0;border-right:2px solid var(--ink)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+h2{margin:0;font:800 28px/1.1 ui-monospace,Menlo,Consolas,monospace}
+.btn{min-height:44px;padding:0 16px;font:600 15px/1 inherit;font-family:inherit;border:0;border-radius:6px;background:var(--g);color:#04140d;cursor:pointer}
+.sw{overflow-x:auto;border:1.5px solid var(--line);border-radius:8px;background:var(--card)}
+#sv{display:block;width:100%;min-width:540px;height:auto}
+#steps{list-style:none;counter-reset:s;margin:16px 0 0;padding:0;display:grid;gap:6px}
+#steps li{counter-increment:s;display:flex;gap:10px;align-items:baseline;padding:6px 10px;border-radius:6px;color:var(--mut);transition:background .3s,color .3s}
+#steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1.5px solid currentColor}
+#steps li.on{background:var(--g2);color:var(--ink)}
+#steps li.done{color:var(--ink)}
+.info{background:var(--block);padding:24px clamp(16px,2.4vw,30px) 28px}
+.info .one{font-size:18px;font-weight:600;line-height:1.45;margin:0 0 18px;text-wrap:pretty}
+.info h3{font-size:13px;margin:20px 0 8px;color:var(--mut);font-weight:600}
+.info dl{margin:0;display:grid;gap:10px}
+.info dt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700}
+.info dd{margin:2px 0 0;font-size:15px}
+.tip{margin-top:18px;padding:12px 14px;border-left:4px solid var(--pk2);background:var(--bg);font-size:15px}
+.info .src{display:inline-block;margin-top:18px;font-size:14px;color:var(--ink)}
+footer{padding:18px 0 40px;color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 20px}
+footer a{color:var(--ink)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.stagebox{border-right:0;padding-right:0;border-bottom:2px solid var(--ink)}.info{margin:0 calc(-1*max(4vw,16px))}}
+/* 그림 */
+#sv text{font-family:"Schibsted Grotesk","IBM Plex Sans KR",sans-serif}
+#sv .tx{fill:var(--ink);font-size:14px}
+#sv .sm{font-size:12px;fill:var(--mut)}
+#sv .b{font-weight:700}#sv .big{font-size:18px}
+#sv .mo{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;fill:var(--ink)}
+#sv .mo.sm{font-size:12px;fill:var(--mut)}
+#sv .bt{fill:var(--pk2);font-size:13px;font-weight:700}
+#sv .ct{fill:var(--bg);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+#sv .wt{fill:#fff;font-size:15px;font-weight:800}
+.bx{fill:var(--card);stroke:var(--mut);stroke-width:1.4}
+.pane{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.ok{fill:var(--g2);stroke:var(--g);stroke-width:2}
+.okb{fill:var(--g)}
+.bad{fill:var(--pk);stroke:var(--pk2);stroke-width:2}
+.hl{fill:var(--g2)}.track{fill:var(--line)}.chip{fill:var(--ink)}.zone{fill:var(--zone);stroke:var(--line)}
+.th{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}
+.eg{stroke:var(--g);stroke-width:2.4;fill:none}.eb{stroke:var(--pk2);stroke-width:2.6;fill:none}
+.em{stroke:var(--mut);stroke-width:1.6;stroke-dasharray:5 4;fill:none}
+.wall{stroke:var(--pk2);stroke-width:2;stroke-dasharray:6 5}
+.stampr{fill:var(--wb);stroke:var(--warn);stroke-width:3}#sv .stampt{fill:var(--warn);font-size:30px;font-weight:800}
+.warnb{fill:var(--wb);stroke:var(--warn)}.strike{stroke:var(--pk2);stroke-width:2}
+.ag{fill:var(--g)}.ab{fill:var(--pk2)}.am{fill:var(--mut)}.badc{fill:var(--pk2)}
+.f{animation:fa .5s ease both}@keyframes fa{from{opacity:0}}
+.p{animation:pp .55s cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box;transform-origin:center}@keyframes pp{from{opacity:0;transform:scale(.4)}}
+.l{stroke-dasharray:400;animation:ld .7s ease both}@keyframes ld{0%{stroke-dashoffset:400;opacity:0}1%{opacity:1}100%{stroke-dashoffset:0}}
+.o{animation:oo .5s ease both}@keyframes oo{to{opacity:.28}}
+.gr{transform-box:fill-box;transform-origin:0 50%;animation:gw .9s ease both}@keyframes gw{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){#sv *{animation-duration:1ms!important;animation-delay:0s!important}#steps li{transition:none}}
+/* 위키 iframe 삽입용(?embed): 제목·설명 칸·footer를 숨기고 탭·그림·단계만 남긴다 */
+.embed .top,.embed footer,.embed .info{display:none}
+.embed .grid{grid-template-columns:minmax(0,1fr);border-bottom:0}
+.embed .stagebox{border-right:0;padding:12px 0 8px}
+.embed .wrap{padding:0 4px}
+.embed .tabs{padding:4px 0 10px}
+.embed #sv{min-width:480px}
+.embed .wrap{max-width:640px;margin:0 auto}
+.embed .tabs{flex-wrap:wrap;overflow:visible}
+.embed .tabs button{min-height:36px;padding:0 10px;font-size:13px}
+/* 굵은 13px 라벨이 package.json 칸(138px)을 넘쳐서 작은 라벨만 줄인다 */
+#sv .bt.sm{font-size:11px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>fallow 명령어, 움직이는 그림으로</h1>
+  <p>fallow는 프로젝트 파일 사이의 import 관계를 그래프로 만들고, 그 위에서 안 쓰는 코드·순환 의존·중복·복잡한 함수를 찾는다. 명령어를 고르면 무엇을 어떻게 검사하는지 그림으로 보여준다.</p>
+  <div class="facts"><span>실행 <code>pnpm exec fallow &lt;command&gt;</code></span><span>설정 <code>.fallowrc.json</code></span><span>exit <b>0</b> 통과 · <b>1</b> gate 실패 · <b>2</b> 입력·실행 오류</span></div>
+</div></header>
+
+<div class="wrap">
+  <nav class="tabs" role="tablist" aria-label="명령어" id="tabs"></nav>
+  <main class="grid">
+    <section class="stagebox" aria-live="polite">
+      <div class="bar"><h2 id="ttl">dead-code</h2><button class="btn" id="re" type="button">↻ 다시 보기</button></div>
+      <div class="sw"><svg id="sv" viewBox="0 0 600 360" role="img" aria-labelledby="ttl"></svg></div>
+      <ol id="steps"></ol>
+    </section>
+    <aside class="info" id="info"></aside>
+  </main>
+  <footer>
+    <span>그림 속 파일 이름과 숫자는 설명용 예시다.</span>
+    <a href="https://fallow.tools/docs/cli/">fallow CLI 문서</a>
+  </footer>
+</div>
+
+<script>
+if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed');
+{
+const DEFS=`<defs>${[['mg','ag'],['mb','ab'],['mm','am']].map(([i,c])=>`<marker id="${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="${c}"/></marker>`).join('')}</defs>`;
+const g=(t,a,c)=>`<g class="${a}" style="animation-delay:${t}s">${c}</g>`;
+const R=(x,y,w,h,c='bx',r=6)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+const T=(x,y,s,c='tx',a='start')=>`<text class="${c}" x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+const L=(x1,y1,x2,y2,c='eg',m='mg',t=0)=>`<line class="${c}${c==='em'?'':' l'}" style="animation-delay:${t}s" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${m?` marker-end="url(#${m})"`:''}/>`;
+const NB=(x,y,w,h,l,c='bx')=>R(x,y,w,h,c)+T(x+w/2,y+h/2+5,l,'tx','middle');
+
+const S={
+'dead-code':()=>{
+  let s=NB(14,160,112,40,'main.ts')+NB(170,76,112,40,'App.tsx')+NB(170,246,112,40,'api.ts')+NB(318,20,112,40,'Button.tsx')
+   +R(318,140,112,58)+T(374,163,'format.ts','tx','middle')+T(374,186,'formatDate','mo sm','middle')+NB(318,270,112,40,'legacy.ts')
+   +L(374,268,374,202,'em','mm');
+  s+=g(.1,'f',NB(14,160,112,40,'main.ts','ok'));
+  s+=L(126,172,166,102,'eg','mg',.5)+L(126,188,166,260,'eg','mg',.5);
+  s+=g(1.1,'f',NB(170,76,112,40,'App.tsx','ok')+NB(170,246,112,40,'api.ts','ok'));
+  s+=L(282,88,314,52,'eg','mg',1.4)+L(282,104,314,150,'eg','mg',1.4);
+  s+=g(1.9,'f',NB(318,20,112,40,'Button.tsx','ok')+R(318,140,112,58,'ok')+T(374,163,'format.ts','tx','middle')+T(374,186,'formatDate','mo sm','middle'));
+  s+=g(2.6,'p',NB(318,270,112,40,'legacy.ts','bad'))+g(2.8,'f',T(374,334,'Unused file','bt','middle'));
+  s+=g(3.2,'p',R(328,173,92,20,'bad',10)+T(374,187,'formatDate','mo sm','middle'))+g(3.3,'f',T(364,232,'↑ Unused export','bt','end'));
+  s+=g(3.6,'f',R(444,20,150,320,'pane')+T(456,48,'package.json','tx b'));
+  s+=g(3.9,'f',T(458,88,'react','mo')+T(458,108,'✓ 사용 중','sm'));
+  s+=g(4.3,'f',R(450,126,138,52,'bad')+T(460,148,'lodash','mo')+T(460,168,'Unused dependency','bt sm'));
+  s+=L(432,178,448,214,'eb','mb',4.7)+g(4.7,'f',R(450,196,138,52,'bad')+T(460,218,'dayjs','mo')+T(460,238,'Unlisted dependency','bt sm'));
+  s+=g(5,'f',T(458,284,'format.ts가 import','sm')+T(458,302,'하는데 목록에 없음','sm'));
+  return s},
+'health':()=>{
+  let s=R(14,20,312,322,'pane');
+  const ln=[['function getPrice(user, cart) {'],['  if (user.vip) …',.6],['  const ok = a &amp;&amp; b',1],['  const fee = ok ? 0 : 3',1.4],['  switch (cart.type) {'],["    case 'gift': …",1.8],['  }'],['}']];
+  ln.forEach(([c,t],i)=>{const y=52+i*32;
+    if(t)s+=g(t,'f',R(20,y-18,300,26,'hl',4))+g(t,'p',R(278,y-16,38,22,'okb',11)+T(297,y,'+1','tx b','middle'));
+    s+=`<text class="mo" x="28" y="${y}" xml:space="preserve">${c}</text>`});
+  s+=g(2.4,'p',T(28,326,'comp = 1 + 4 = 5','tx b big'));
+  s+=g(2.8,'f',T(342,44,'CRAP = comp² × (1 − cov)³ + comp','mo')+`<line class="th" x1="522" y1="76" x2="522" y2="290"/>`+T(522,70,'기준 30','sm b','middle'));
+  s+=g(3,'f',T(342,100,'테스트가 안 닿음 · 커버리지 0%')+R(342,110,240,24,'track',4))+`<rect class="bad gr" style="animation-delay:3.2s" x="342" y="110" width="180" height="24" rx="4"/>`;
+  s+=g(4,'f',T(342,158,'25 × 1 + 5 = 30 → 기준에 걸림','bt'));
+  s+=g(4.4,'f',T(342,206,'테스트가 직접 import · 추정 85%')+R(342,216,240,24,'track',4))+`<rect class="okb gr" style="animation-delay:4.6s" x="342" y="216" width="31" height="24" rx="4"/>`;
+  s+=g(5.2,'f',T(342,264,'25 × 0.003 + 5 ≈ 5.1')+T(342,318,'커버리지 파일이 없을 때 fallow 추정값','sm'));
+  return s},
+'dupes':()=>{
+  const A=['export function total(items) {','  let sum = 0','  for (const it of items) {','    sum += it.price * it.qty','  }','  return sum','}'];
+  const B=['export function amount(list) {','  let acc = 0','  for (const x of list) {','    acc += x.price * x.qty','  }','  return acc','}'];
+  let s=R(14,40,276,262,'pane')+T(28,64,'cart.ts','tx b')+R(310,40,276,262,'pane')+T(324,64,'order.ts','tx b');
+  s+=g(.8,'f',R(20,108,264,140,'hl',4))+g(1.2,'f',R(316,108,264,140,'hl',4));
+  [A,B].forEach((L2,k)=>L2.forEach((c,i)=>{s+=`<text class="mo" x="${28+k*296}" y="${98+i*28}" xml:space="preserve">${c}</text>`}));
+  s+=g(1.8,'p',`<circle cx="300" cy="178" r="15" class="okb"/>`+T(300,184,'=','tx b','middle'));
+  s+=g(2.2,'f',T(300,26,'sum ↔ acc · it ↔ x · items ↔ list','mo sm','middle'));
+  s+=g(2.6,'p',R(160,314,280,34,'okb',17)+T(300,336,'같은 구조 5줄 · 2곳에서 발견','tx b','middle'));
+  return s},
+'audit':()=>{
+  let s=`<line x1="40" y1="34" x2="240" y2="34" class="th"/>`+[40,107,174,240].map(x=>`<circle cx="${x}" cy="34" r="6" class="${x==40||x==240?'okb':'track'}"/>`).join('')
+   +T(40,58,'main','sm','middle')+T(240,58,'HEAD','sm','middle')+T(140,22,'--base main','mo sm','middle');
+  ['a','b','c','d','e','f'].forEach((n,i)=>{const y=80+i*42,ch=n=='b'||n=='d',row=R(20,y,200,34)+T(34,y+22,`src/${n}.ts`,'mo');
+    s+=ch?row+g(.8,'f',R(20,y,200,34,'ok')+T(34,y+22,`src/${n}.ts`,'mo')+T(206,y+22,'M','tx b','end')):g(1.2,'o',row)});
+  s+=g(1.4,'f',T(310,74,'바뀐 파일에만','sm','middle'));
+  ['dead-code','architecture','health','dupes','styling'].forEach((c,i)=>{s+=g(1.6+i*.2,'p',R(250,86+i*44,120,32,'chip',16)+T(310,107+i*44,c,'ct','middle'))});
+  s+=g(2.8,'f',R(392,80,200,58,'pane')+T(404,103,'b.ts · Unused export')+R(404,113,44,18,'bad',9)+T(426,126,'new','bt sm','middle'));
+  s+=g(3.1,'f',R(392,148,200,58,'pane')+T(404,171,'d.ts · High CRAP')+R(404,181,70,18,'track',9)+T(439,194,'inherited','sm','middle'));
+  s+=g(3.4,'f',T(392,230,'--gate new-only → new만 판정','mo sm'));
+  s+=g(3.8,'p',`<g transform="rotate(-5 492 272)">${R(416,246,152,52,'stampr',8)+T(492,282,'warn','stampt','middle')}</g>`);
+  s+=g(4.2,'f',T(492,330,'exit 0 · PR을 막지 않음','tx','middle'));
+  return s},
+'report':()=>{
+  const J=['{','  "verdict": "warn",','  "findings": [','    { "rule": "…",','      "file": "b.ts",','      "line": 12 }','  ]','}'];
+  let s=T(14,48,'audit.json','tx b')+R(14,60,200,236,'pane')+g(.3,'f',R(20,174,188,52,'hl',4));
+  J.forEach((c,i)=>{s+=`<text class="mo" x="26" y="${88+i*26}" xml:space="preserve">${c}</text>`});
+  s+=T(114,322,'분석은 다시 돌리지 않음','sm','middle');
+  s+=L(216,120,296,80,'eg','mg',.8)+L(216,230,296,262,'eg','mg',1.6);
+  s+=g(1,'f',R(300,16,290,156,'pane')+T(312,40,'github-summary','mo b')+T(312,58,'Actions job summary 표','sm')+T(312,92,'Category','sm')+T(498,92,'Introduced','sm','end')+T(578,92,'Inherited','sm','end')+`<line x1="312" y1="100" x2="578" y2="100" class="th"/>`);
+  s+=g(1.2,'f',T(312,124,'Dead code')+T(498,124,'1','tx','end')+T(578,124,'0','tx','end'));
+  s+=g(1.4,'f',T(312,154,'Complexity')+T(498,154,'0','tx','end')+T(578,154,'1','tx','end'));
+  s+=g(1.8,'f',R(300,190,290,156,'pane')+T(312,214,'github-annotations','mo b')+T(312,232,'PR diff 해당 줄에 붙는 경고','sm')+T(312,264,'11','mo sm')+T(340,264,"import { x } from './a'",'mo sm'));
+  s+=g(2.1,'f',R(306,274,278,24,'bad',4))+T(312,291,'12','mo sm')+T(340,291,'export const unused = 1','mo');
+  s+=g(2.5,'p',R(340,308,206,26,'warnb',4)+T(350,326,'warning · Unused export','tx b'));
+  return s},
+'architecture':()=>{
+  let s=NB(80,40,100,40,'a.ts')+NB(150,180,100,40,'b.ts')+NB(10,180,100,40,'c.ts');
+  s+=L(152,82,192,176,'eg','mg',.4)+L(148,200,114,200,'eg','mg',.9)+L(60,178,102,84,'eg','mg',1.4);
+  s+=g(2,'f',NB(80,40,100,40,'a.ts','bad')+NB(150,180,100,40,'b.ts','bad')+NB(10,180,100,40,'c.ts','bad'));
+  s+=L(152,82,192,176,'eb','mb',2)+L(148,200,114,200,'eb','mb',2)+L(60,178,102,84,'eb','mb',2);
+  s+=g(2.3,'f',T(130,258,'Circular dependency','bt','middle')+T(130,282,'a → b → c → a','mo sm','middle'));
+  s+=R(300,40,134,270,'zone')+T(312,64,'ui/','tx b')+R(458,40,134,270,'zone')+T(470,64,'db/','tx b')+`<line class="wall" x1="446" y1="28" x2="446" y2="322"/>`;
+  s+=NB(314,90,106,36,'Page.tsx')+NB(314,200,106,36,'Form.tsx')+NB(472,90,106,36,'query.ts')+NB(472,200,106,36,'pool.ts')+L(525,128,525,196,'em','mm');
+  s+=L(420,108,470,108,'eb','mb',2.8)+g(3.3,'p',`<circle cx="446" cy="108" r="12" class="badc"/>`+T(446,113,'×','wt','middle'));
+  s+=g(3.5,'f',T(446,342,'예시 규칙: ui는 db를 직접 import 못 함','bt sm','middle'));
+  return s},
+'fix':()=>{
+  let s=T(14,26,'$ pnpm exec fallow fix','mo b')+R(14,40,572,244,'pane')+T(30,66,'utils.ts','tx b');
+  const ln=[['export function used() { … }','import 3곳',0],['export function oldHelper() { … }','import 0곳',1],['export type LegacyProps = { … }','import 0곳',1],["export const VERSION = '1'",'import 1곳',0]];
+  ln.forEach(([c,u,bad],i)=>{const y=108+i*44,row=`<text class="mo" x="30" y="${y}" xml:space="preserve">${c}</text>`;
+    s+=g(.4,'f',T(570,y,u,bad?'bt sm':'sm','end'));
+    if(!bad){s+=row;return}
+    s+=g(1.8,'o',g(.9,'f',R(22,y-22,540,32,'bad',4))+row)+`<line class="strike l" style="animation-delay:1.5s" x1="28" y1="${y-4}" x2="${30+c.length*7.6}" y2="${y-4}"/>`;
+    s+=g(2.2,'p',R(392,y-17,74,22,'okb',11)+T(429,y-1,'정리됨','tx b','middle'))});
+  s+=g(2.6,'f',T(14,318,'안 쓰는 export만 고치고, 쓰는 코드는 그대로 둔다.')+T(14,342,'바뀐 내용은 git diff로 검토','sm'));
+  return s},
+'trace':()=>{
+  let s=T(14,24,'trace formatDate','mo b')+g(.1,'p',R(230,36,140,40,'ok')+T(300,61,'formatDate','mo','middle'));
+  [40,240,440].forEach((x,i)=>{const n=['Cart.tsx','Order.tsx','Mail.ts'][i];s+=NB(x,124,120,36,n)+L(300,78,x+60,120,'eg','mg',.5+i*.3)+g(.9+i*.3,'f',NB(x,124,120,36,n,'ok'))});
+  s+=`<line x1="14" y1="184" x2="586" y2="184" class="th"/>`;
+  s+=g(1.6,'f',T(14,212,'inspect format.ts','mo b')+R(14,222,282,126,'pane'));
+  s+=g(1.9,'f',T(28,252,'export','sm')+T(126,252,'formatDate, parseDate','mo sm'))+g(2.1,'f',T(28,282,'쓰는 곳','sm')+T(126,282,'파일 3개'))+g(2.3,'f',T(28,312,'import','sm')+T(126,312,'dayjs','mo sm'));
+  s+=g(2.6,'f',T(312,212,'explain high-crap-score','mo b')+R(312,222,276,126,'pane'));
+  s+=g(2.9,'f',T(326,254,'변경 위험(CRAP) 점수가'))+g(3.1,'f',T(326,280,'기준을 넘은 함수라는 뜻'))+g(3.3,'f',T(326,316,'규칙 이름만으로 뜻을 바로 확인','sm'));
+  return s}
+};
+
+const D='https://fallow.tools/docs/';
+const C=[
+{id:'dead-code',name:'dead-code',one:'진입점에서 출발해 import를 따라가고, 끝까지 닿지 않는 코드를 찾는다. package.json과 실제 import도 맞춰 본다.',
+ steps:[[0,'진입점 main.ts에서 출발한다'],[.5,'import를 따라가며 닿는 파일을 칠한다'],[2.6,'끝까지 닿지 않은 legacy.ts → Unused file. legacy.ts가 다른 파일을 import해도 소용없다'],[3.2,'export했지만 가져가는 곳이 없음 → Unused export'],[3.6,'package.json 목록과 실제 import를 대조한다']],
+ items:[['Unused file','어디서도 import하지 않는 파일'],['Unused export · type · enum member','export했지만 가져가는 곳이 없음'],['Unused (dev)dependency','package.json에 있지만 코드에서 안 씀'],['Unlisted dependency','import하는데 package.json에 없음'],['Dev dependency in production','운영 코드가 devDependencies 패키지를 import'],['Unresolved import · Duplicate export','경로를 못 찾는 import, 같은 이름을 여러 곳에서 export']],
+ tip:'자동으로 못 찾는 진입점은 <code>entry</code>, import 없이 런타임에 읽히는 파일은 <code>dynamicallyLoaded</code>로 알려준다.',src:D+'analysis/dead-code/'},
+{id:'health',name:'health',one:'함수마다 복잡도를 재고, 복잡한데 테스트가 없는 함수를 CRAP 점수로 골라낸다.',
+ steps:[[0,'함수 안의 분기를 센다'],[.6,'if, &&, ? :, case마다 +1'],[2.4,'순환 복잡도 comp = 1 + 4 = 5'],[2.8,'CRAP 공식에 커버리지를 넣는다'],[3,'테스트가 안 닿으면 0% → 30, 기준에 걸린다'],[4.4,'테스트가 직접 import하면 85%로 추정 → 약 5']],
+ items:[['Cyclomatic','분기 수. if, &&, ? :, case마다 1씩 증가'],['Cognitive','읽기 어려운 정도. 중첩이 깊을수록 빠르게 증가'],['CRAP','comp² × (1 − coverage)³ + comp. 기본 기준 30'],['--max-crap','CRAP 기준 변경'],['--coverage','Istanbul 또는 V8 커버리지 전달. LCOV는 못 읽음']],
+ tip:'커버리지가 없으면 테스트 import로 추정한다. 테스트가 직접 import하는 함수 85%, 테스트가 닿는 파일 안의 함수 40%, 나머지 0%. 그래서 CI에서 커버리지를 안 넘기면 CRAP 목록은 "분기 많은 함수 목록"에 가깝다.',src:D+'cli/health/'},
+{id:'dupes',name:'dupes',one:'복사해 붙인 코드와, 이름만 바꾼 채 구조가 같은 코드를 찾는다.',
+ steps:[[0,'두 파일의 코드를 나란히 비교한다'],[.8,'같은 순서로 이어지는 구간을 표시한다'],[2.2,'변수 이름이 달라도 구조가 같으면 같은 코드로 본다'],[2.6,'중복 줄 수·토큰 수·위치를 보고한다']],
+ items:[['보고 내용','중복된 줄 수, 토큰 수, 같은 코드가 있는 위치'],['CSS','선언 블록 중복과 선택자 복잡도를 Styling 항목으로 보고'],['duplicates.ignore','중복 검사에서 뺄 파일 (.fallowrc.json)']],src:D+'analysis/duplication/'},
+{id:'audit',name:'audit',one:'바뀐 파일만 골라 여러 검사를 한 번에 돌리고 pass / warn / fail 판정을 낸다. PR 게이트용.',
+ steps:[[0,'--base 이후 바뀐 파일을 고른다'],[1.4,'바뀐 파일에만 다섯 가지 검사를 돌린다'],[2.8,'finding마다 new(이번에 생김) / inherited(원래 있음) 표시'],[3.4,'기본 gate는 new만 판정에 반영한다'],[3.8,'pass·warn은 exit 0, fail은 exit 1']],
+ items:[['--base <ref>','비교 기준. 이 ref 이후 바뀐 파일이 대상'],['--gate new-only','기본값. inherited는 보고만 한다'],['--format json','결과를 JSON으로 저장 → report의 입력'],['판정','pass · warn → exit 0, fail → exit 1']],
+ tip:'우리 workflow는 리포트 전용으로 돌린다. 검사 단계에 <code>continue-on-error</code>를 걸고, exit 2 이상(도구 오류)일 때만 job을 실패시킨다.',src:D+'cli/audit/'},
+{id:'report',name:'report',one:'분석을 다시 돌리지 않고, 저장해 둔 JSON을 GitHub에 맞는 형식으로 바꿔 출력한다.',
+ steps:[[0,'audit --format json 결과를 파일로 둔다'],[.8,'github-summary → Actions 요약에 들어갈 Markdown 표'],[1.6,'github-annotations → PR diff 해당 줄의 경고'],[2.5,'경고는 ::warning file=… workflow command로 출력된다']],
+ items:[['github-summary','Actions job summary에 넣는 Markdown 표'],['github-annotations','PR의 Files changed 탭, 해당 줄에 붙는 경고']],
+ tip:'출력 언어 옵션이 없어 영어로만 나온다. 우리 workflow는 annotation 제목·메시지를 한국어로 바꾸고 끝에 영어 규칙 이름을 붙인다.',src:D+'cli/report/'},
+{id:'architecture',name:'architecture · guard',one:'import 화살표가 고리를 이루는지(순환 의존), 정해 둔 모듈 경계를 넘는지 검사한다.',
+ steps:[[0,'파일 사이 import를 화살표로 잇는다'],[2,'출발점으로 되돌아오는 고리 → Circular dependency'],[2.8,'정해 둔 경계를 넘는 import → 경계 위반']],
+ items:[['Circular dependency','파일끼리 서로 import. 규칙 분류상 architecture에 속한다'],['모듈 경계','폴더·레이어 사이 import 규칙 위반']],src:D+'reference/issue-types/'},
+{id:'fix',name:'fix',one:'안전하게 고칠 수 있는 unused 항목을 파일에서 직접 정리한다.',
+ steps:[[0,'export마다 가져가는 곳을 센다'],[.9,'가져가는 곳이 0인 export를 표시한다'],[1.5,'안전한 항목만 파일에서 고친다'],[2.6,'바뀐 내용은 git diff로 검토한다']],
+ items:[['대상','안전한 unused 항목'],['검토','자동 수정이므로 커밋 전에 diff 확인']],src:D+'cli/'},
+{id:'trace',name:'trace · inspect · explain',one:'finding을 받은 뒤 원인을 파고드는 조사용 명령어 묶음.',
+ steps:[[0,'trace: 심볼 하나가 어디서 쓰이는지 따라간다'],[1.6,'inspect: 파일 하나의 연결을 펼쳐 본다'],[2.6,'explain: 규칙 이름의 뜻을 설명한다']],
+ items:[['trace','심볼 사용처 추적'],['inspect','파일 조사'],['explain','규칙 설명']],
+ tip:'이 밖에 <code>flags</code>, <code>security</code>, <code>viz</code>, <code>watch</code> 등이 있다. 전체는 <code>pnpm exec fallow --help</code>.',src:D+'cli/'}
+];
+
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const tabs=document.getElementById('tabs'),sv=document.getElementById('sv'),ol=document.getElementById('steps'),info=document.getElementById('info'),ttl=document.getElementById('ttl');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+tabs.innerHTML=C.map(c=>`<button type="button" role="tab" id="t-${c.id}" data-id="${c.id}" aria-selected="false">${c.name}</button>`).join('');
+let timers=[],cur=null;
+function play(){
+  timers.forEach(clearTimeout);timers=[];
+  const c=C.find(x=>x.id===cur);
+  sv.innerHTML=DEFS+S[cur]();
+  ol.innerHTML=c.steps.map(s=>`<li>${esc(s[1])}</li>`).join('');
+  const lis=[...ol.children];
+  if(reduce){lis.forEach(l=>l.className='done');return}
+  c.steps.forEach((s,i)=>timers.push(setTimeout(()=>lis.forEach((l,j)=>l.className=j<i?'done':j===i?'on':''),s[0]*1000)));
+  const end=c.steps[c.steps.length-1][0]+2;
+  timers.push(setTimeout(()=>lis.forEach(l=>l.className='done'),end*1000));
+}
+function show(id){
+  if(!S[id])id='dead-code';
+  cur=id;const c=C.find(x=>x.id===id);
+  for(const b of tabs.children){const on=b.dataset.id===id;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})}
+  ttl.textContent=c.name;
+  info.innerHTML=`<p class="one">${c.one}</p><h3>보는 것 · 옵션</h3><dl>${c.items.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${c.tip?`<p class="tip">${c.tip}</p>`:''}<a class="src" href="${c.src}">fallow 문서에서 보기 →</a>`;
+  play();
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.id});
+tabs.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=C.findIndex(x=>x.id===cur),n=C[(i+(e.key==='ArrowRight'?1:-1)+C.length)%C.length];location.hash=n.id;document.getElementById('t-'+n.id).focus()});
+document.getElementById('re').addEventListener('click',play);
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
